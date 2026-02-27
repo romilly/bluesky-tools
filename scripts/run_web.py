@@ -4,7 +4,7 @@ import socket
 import uvicorn
 
 from bluesky_tools.adapters.web_app import create_app
-from tests.adapters.fake_search import FakeSearchAdapter
+from bluesky_tools.domain.controller import SearchController
 
 
 def find_free_port() -> int:
@@ -15,8 +15,8 @@ def find_free_port() -> int:
 
 def main() -> None:
     port = find_free_port()
-    adapter = FakeSearchAdapter()
-    app = create_app(adapter)
+    controller = SearchController()
+    app = create_app(controller)
     print(f"Starting server at http://127.0.0.1:{port}")
     uvicorn.run(app, host="127.0.0.1", port=port)
 

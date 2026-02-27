@@ -2,12 +2,12 @@ from fastapi.testclient import TestClient
 from hamcrest import assert_that, contains_string
 
 from bluesky_tools.adapters.web_app import create_app
-from tests.adapters.fake_search import FakeSearchAdapter
+from bluesky_tools.domain.controller import SearchController
 
 
 def make_client() -> TestClient:
-    adapter = FakeSearchAdapter()
-    app = create_app(adapter)
+    controller = SearchController()
+    app = create_app(controller)
     return TestClient(app)
 
 

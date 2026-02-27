@@ -4,14 +4,14 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from bluesky_tools.adapters.web_app import create_app
-from tests.adapters.fake_search import FakeSearchAdapter
+from bluesky_tools.domain.controller import SearchController
 from tests.helpers.test_server import run_test_server
 
 
 @pytest.fixture
 def server() -> Generator[str, None, None]:
-    adapter = FakeSearchAdapter()
-    app = create_app(adapter)
+    controller = SearchController()
+    app = create_app(controller)
     with run_test_server(app) as url:
         yield url
 

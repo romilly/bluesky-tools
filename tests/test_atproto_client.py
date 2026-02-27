@@ -46,6 +46,7 @@ def test_fetch_posts_maps_feed_to_search_results() -> None:
     assert_that(results, has_length(2))
     assert results[0].author == "alice.bsky.social"
     assert results[0].content == "Post about scaling"
+    assert results[0].timestamp == "2025-01-01T00:00:00Z"
     assert results[1].content == "Post about testing"
 
 

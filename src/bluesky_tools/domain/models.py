@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class SearchResult:
     author: str
     content: str
+    timestamp: str

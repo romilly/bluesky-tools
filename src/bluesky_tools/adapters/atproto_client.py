@@ -18,5 +18,6 @@ class AtprotoBlueskyClient(BlueskyClient):
                 results.append(SearchResult(
                     author=feed_view.post.author.handle,
                     content=record.text,
+                    timestamp=record.created_at,
                 ))
         return results

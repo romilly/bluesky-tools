@@ -41,6 +41,17 @@ def test_data_persists_across_connections() -> None:
         assert_that(results, has_length(1))
 
 
+def test_search_matches_author_field() -> None:
+    repo = SqliteSearchRepository(":memory:")
+    repo.save_all([
+        SearchResult(author="@alice", content="Post about scaling", timestamp="2025-01-01T00:00:00Z"),
+        SearchResult(author="@alice", content="Post about testing", timestamp="2025-01-01T01:00:00Z"),
+        SearchResult(author="@bob", content="Post about coding", timestamp="2025-01-01T02:00:00Z"),
+    ])
+    results = repo.search("alice")
+    assert_that(results, has_length(2))
+
+
 def test_save_all_ignores_duplicate_author_timestamp() -> None:
     repo = SqliteSearchRepository(":memory:")
     repo.save_all([

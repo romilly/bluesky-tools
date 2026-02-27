@@ -20,7 +20,7 @@ class SqliteSearchRepository(SearchRepository):
         )
         self._conn.execute(
             "CREATE VIRTUAL TABLE IF NOT EXISTS posts_fts "
-            "USING fts5(content, content=posts, content_rowid=id)"
+            "USING fts5(author, content, content=posts, content_rowid=id)"
         )
         self._conn.commit()
 
@@ -46,7 +46,7 @@ class SqliteSearchRepository(SearchRepository):
             if cursor.rowcount == 1:
                 rowid = cursor.lastrowid
                 cursor.execute(
-                    "INSERT INTO posts_fts (rowid, content) VALUES (?, ?)",
-                    (rowid, r.content),
+                    "INSERT INTO posts_fts (rowid, author, content) VALUES (?, ?, ?)",
+                    (rowid, r.author, r.content),
                 )
         self._conn.commit()

@@ -6,7 +6,7 @@ from bluesky_tools.ports.search_repository import SearchRepository
 
 class SqliteSearchRepository(SearchRepository):
     def __init__(self, db_path: str) -> None:
-        self._conn = sqlite3.connect(db_path)
+        self._conn = sqlite3.connect(db_path, check_same_thread=False)
         self._ensure_table()
 
     def _ensure_table(self) -> None:
@@ -17,9 +17,10 @@ class SqliteSearchRepository(SearchRepository):
         self._conn.commit()
 
     def search(self, query: str) -> list[SearchResult]:
+        escaped = '"' + query.replace('"', '""') + '"'
         rows = self._conn.execute(
             "SELECT author, content FROM posts WHERE posts MATCH ?",
-            (query,),
+            (escaped,),
         ).fetchall()
         return [SearchResult(author=row[0], content=row[1]) for row in rows]
 

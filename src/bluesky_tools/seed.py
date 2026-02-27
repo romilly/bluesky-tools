@@ -1,11 +1,11 @@
-from bluesky_tools.domain.models import SearchResult
+from bluesky_tools.ports.bluesky_client import BlueskyClient
 from bluesky_tools.ports.search_repository import SearchRepository
 
-SEED_POSTS = [
-    SearchResult(author="@asmartbear.com", content="Great thread on scaling startups"),
-    SearchResult(author="@asmartbear.com", content="Thoughts on product-market fit"),
-]
 
-
-def seed_data(repository: SearchRepository) -> None:
-    repository.save_all(SEED_POSTS)
+def seed_data(
+    client: BlueskyClient,
+    repository: SearchRepository,
+    actor: str,
+) -> None:
+    posts = client.fetch_posts(actor)
+    repository.save_all(posts)

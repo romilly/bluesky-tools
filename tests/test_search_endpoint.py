@@ -3,13 +3,21 @@ from hamcrest import assert_that, contains_string
 
 from bluesky_tools.adapters.web_app import create_app
 from bluesky_tools.domain.controller import SearchController
+from bluesky_tools.domain.models import SearchResult
 from bluesky_tools.seed import seed_data
+from tests.adapters.fake_bluesky_client import FakeBlueskyClient
 from tests.adapters.fake_search_repository import FakeSearchRepository
+
+FAKE_POSTS = [
+    SearchResult(author="@asmartbear.com", content="Great thread on scaling startups"),
+    SearchResult(author="@asmartbear.com", content="Thoughts on product-market fit"),
+]
 
 
 def make_client() -> TestClient:
     repo = FakeSearchRepository()
-    seed_data(repo)
+    bluesky_client = FakeBlueskyClient(FAKE_POSTS)
+    seed_data(bluesky_client, repo, actor="asmartbear.com")
     controller = SearchController(repo)
     app = create_app(controller)
     return TestClient(app)

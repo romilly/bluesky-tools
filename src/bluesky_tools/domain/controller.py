@@ -1,11 +1,10 @@
 from bluesky_tools.domain.models import SearchResult
-
-FIXED_RESULTS = [
-    SearchResult(author="@asmartbear.com", content="Great thread on scaling startups"),
-    SearchResult(author="@asmartbear.com", content="Thoughts on product-market fit"),
-]
+from bluesky_tools.ports.search_repository import SearchRepository
 
 
 class SearchController:
+    def __init__(self, repository: SearchRepository) -> None:
+        self._repository = repository
+
     def ask(self, question: str) -> list[SearchResult]:
-        return list(FIXED_RESULTS)
+        return self._repository.search(question)

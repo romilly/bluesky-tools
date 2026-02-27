@@ -5,12 +5,16 @@ from playwright.sync_api import Page, expect
 
 from bluesky_tools.adapters.web_app import create_app
 from bluesky_tools.domain.controller import SearchController
+from bluesky_tools.seed import seed_data
+from tests.adapters.fake_search_repository import FakeSearchRepository
 from tests.helpers.test_server import run_test_server
 
 
 @pytest.fixture
 def server() -> Generator[str, None, None]:
-    controller = SearchController()
+    repo = FakeSearchRepository()
+    seed_data(repo)
+    controller = SearchController(repo)
     app = create_app(controller)
     with run_test_server(app) as url:
         yield url

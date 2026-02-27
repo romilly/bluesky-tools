@@ -1,0 +1,40 @@
+import tempfile
+from pathlib import Path
+
+from hamcrest import assert_that, has_length, empty
+
+from bluesky_tools.adapters.sqlite_search_repository import SqliteSearchRepository
+from bluesky_tools.domain.models import SearchResult
+
+
+def test_save_and_search_returns_matches() -> None:
+    repo = SqliteSearchRepository(":memory:")
+    repo.save_all([
+        SearchResult(author="@alice", content="Great thread on scaling startups"),
+        SearchResult(author="@bob", content="Thoughts on product-market fit"),
+    ])
+    results = repo.search("scaling")
+    assert_that(results, has_length(1))
+    assert results[0].author == "@alice"
+    assert results[0].content == "Great thread on scaling startups"
+
+
+def test_search_no_matches_returns_empty() -> None:
+    repo = SqliteSearchRepository(":memory:")
+    repo.save_all([
+        SearchResult(author="@alice", content="Great thread on scaling startups"),
+    ])
+    results = repo.search("nonexistent")
+    assert_that(results, empty())
+
+
+def test_data_persists_across_connections() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        db_path = str(Path(tmp) / "test.db")
+        repo1 = SqliteSearchRepository(db_path)
+        repo1.save_all([
+            SearchResult(author="@alice", content="Persistent data test"),
+        ])
+        repo2 = SqliteSearchRepository(db_path)
+        results = repo2.search("Persistent")
+        assert_that(results, has_length(1))

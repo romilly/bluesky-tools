@@ -3,10 +3,14 @@ from hamcrest import assert_that, contains_string
 
 from bluesky_tools.adapters.web_app import create_app
 from bluesky_tools.domain.controller import SearchController
+from bluesky_tools.seed import seed_data
+from tests.adapters.fake_search_repository import FakeSearchRepository
 
 
 def make_client() -> TestClient:
-    controller = SearchController()
+    repo = FakeSearchRepository()
+    seed_data(repo)
+    controller = SearchController(repo)
     app = create_app(controller)
     return TestClient(app)
 

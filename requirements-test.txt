@@ -4,3 +4,6 @@ pytest
 coverage
 pyright
 PyHamcrest
+httpx
+playwright
+pytest-playwright
